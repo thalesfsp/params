@@ -17,13 +17,16 @@ func TestGet_Validate(t *testing.T) {
 		{
 			name: "Should work",
 			g: &Retrieve{
-				ID: DocumentID,
+				Any:     nil,
+				Fields:  nil,
+				Routing: "",
+				ID:      DocumentID,
 			},
 			wantErr: false,
 		},
 		{
 			name:    "Should fail - missing ID",
-			g:       &Retrieve{},
+			g:       &Retrieve{Any: nil, ID: "", Fields: nil, Routing: ""},
 			wantErr: true,
 		},
 	}
@@ -46,7 +49,10 @@ func TestNew(t *testing.T) {
 		{
 			name: "Should work",
 			want: &Retrieve{
-				ID: "",
+				Any:     nil,
+				Fields:  nil,
+				Routing: "",
+				ID:      "",
 			},
 			wantErr:           false,
 			wantValidationErr: true,

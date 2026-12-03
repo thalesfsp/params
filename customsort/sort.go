@@ -179,7 +179,7 @@ func NewFromMap(m map[string]string) Sort {
 //	NewFromString("+name,age", ",", "+", "")               // name:asc,age:desc
 //	NewFromString("+name,-age", ",", "+", "-")             // name:asc,age:desc
 //
-//nolint:gocognit,gocritic
+//nolint:gocognit
 func NewFromString(
 	s,
 	betweenEntriesSeparator string,
@@ -220,15 +220,13 @@ func NewFromString(
 
 		// Case 2: Both symbols defined
 		if ascSymbol != "" && descSymbol != "" {
-			if strings.HasPrefix(entry, ascSymbol) {
-				entry = strings.TrimPrefix(entry, ascSymbol)
+			if entry, ok := strings.CutPrefix(entry, ascSymbol); ok {
 				if entry == "" {
 					return "", customerror.NewInvalidError("sort field cannot be empty")
 				}
 
 				accumulator = append(accumulator, entry+":"+Asc)
-			} else if strings.HasPrefix(entry, descSymbol) {
-				entry = strings.TrimPrefix(entry, descSymbol)
+			} else if entry, ok := strings.CutPrefix(entry, descSymbol); ok {
 				if entry == "" {
 					return "", customerror.NewInvalidError("sort field cannot be empty")
 				}
@@ -243,8 +241,7 @@ func NewFromString(
 
 		// Case 3: Only ascSymbol defined
 		if ascSymbol != "" {
-			if strings.HasPrefix(entry, ascSymbol) {
-				entry = strings.TrimPrefix(entry, ascSymbol)
+			if entry, ok := strings.CutPrefix(entry, ascSymbol); ok {
 				if entry == "" {
 					return "", customerror.NewInvalidError("sort field cannot be empty")
 				}
@@ -258,8 +255,7 @@ func NewFromString(
 		}
 
 		// Case 4: Only descSymbol defined
-		if strings.HasPrefix(entry, descSymbol) {
-			entry = strings.TrimPrefix(entry, descSymbol)
+		if entry, ok := strings.CutPrefix(entry, descSymbol); ok {
 			if entry == "" {
 				return "", customerror.NewInvalidError("sort field cannot be empty")
 			}

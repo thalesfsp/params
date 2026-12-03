@@ -13,7 +13,7 @@ import (
 type List struct {
 	// Any use this for cases where you need to pass something down to the
 	// adapter.
-	Any interface{} `form:"any" json:"any" param:"any" query:"any" validate:"omitempty,gt=0"`
+	Any any `form:"any" json:"any" param:"any" query:"any" validate:"omitempty,gt=0"`
 
 	// Count is used for response, and it is the total number of items.
 	Count int64 `default:"0" json:"count" validate:"omitempty,gte=0"`
@@ -55,7 +55,7 @@ func (l *List) Process() error {
 
 // New creates a new param.
 func New() (*List, error) {
-	c := &List{}
+	c := new(List)
 
 	if err := shared.Process(c); err != nil {
 		return nil, err

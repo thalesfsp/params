@@ -14,7 +14,10 @@ func TestUpdate_Validate(t *testing.T) {
 		{
 			name: "Should work",
 			u: &Update{
-				ID: "asdadsadas232",
+				Any:     nil,
+				Routing: "",
+				TTL:     0,
+				ID:      "asdadsadas232",
 			},
 			wantErr: false,
 		},
@@ -37,7 +40,7 @@ func TestNew(t *testing.T) {
 	}{
 		{
 			name:              "Should work",
-			want:              &Update{},
+			want:              &Update{Any: nil, ID: "", Routing: "", TTL: 0},
 			wantErr:           false,
 			wantValidationErr: true,
 		},

@@ -18,15 +18,17 @@ func TestDelete_Validate(t *testing.T) {
 		{
 			name: "Should work",
 			l: Delete{
-				ID:   DocumentID,
-				Soft: true,
+				Routing: "",
+				Target:  "",
+				ID:      DocumentID,
+				Soft:    true,
 			},
 			wantErr: false,
 			want:    true,
 		},
 		{
 			name:    "Should fail - missing ID",
-			l:       Delete{},
+			l:       Delete{ID: "", Routing: "", Soft: false, Target: ""},
 			wantErr: true,
 			want:    false,
 		},
@@ -53,8 +55,10 @@ func TestNew(t *testing.T) {
 		{
 			name: "Should work",
 			want: &Delete{
-				ID:   "",
-				Soft: false,
+				Routing: "",
+				Target:  "",
+				ID:      "",
+				Soft:    false,
 			},
 			wantErr:           false,
 			wantValidationErr: true,

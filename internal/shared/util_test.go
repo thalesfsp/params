@@ -22,7 +22,7 @@ func TestMarshal(t *testing.T) {
 		{
 			name: "Should work",
 			args: args{
-				v: map[string]interface{}{
+				v: map[string]any{
 					"a": 1,
 					"b": 2,
 				},
@@ -65,7 +65,7 @@ func TestProcess(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			test := Test{}
+			test := Test{ID1: "", ID2: "", ID3: ""}
 
 			if err := Process(&test); (err != nil) != tt.wantErr {
 				t.Errorf("ProcessParams() error = %+v, wantErr %+v", err, tt.wantErr)

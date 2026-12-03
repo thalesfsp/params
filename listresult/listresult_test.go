@@ -9,6 +9,11 @@ import (
 	"github.com/thalesfsp/params/v2/list"
 )
 
+const (
+	ageField  = "age"
+	nameField = "name"
+)
+
 func TestPagination_Process(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -19,12 +24,15 @@ func TestPagination_Process(t *testing.T) {
 			name: "valid pagination",
 			p: &ListResult[string]{
 				Meta: list.List{
-					Count:  10,
-					Fields: field.Fields{"name", "age"},
-					Limit:  20,
-					Offset: 0,
-					Search: "test",
-					Sort:   [][]string{{"name", customsort.Asc}, {"age", customsort.Desc}},
+					Any:       nil,
+					Routing:   nil,
+					SearchRaw: "",
+					Count:     10,
+					Fields:    field.Fields{nameField, ageField},
+					Limit:     20,
+					Offset:    0,
+					Search:    "test",
+					Sort:      [][]string{{nameField, customsort.Asc}, {ageField, customsort.Desc}},
 				},
 				Results: []string{"foo", "bar", "baz"},
 			},
@@ -34,12 +42,15 @@ func TestPagination_Process(t *testing.T) {
 			name: "invalid pagination",
 			p: &ListResult[string]{
 				Meta: list.List{
-					Count:  -10,
-					Fields: field.Fields{},
-					Limit:  0,
-					Offset: -1,
-					Search: "",
-					Sort:   [][]string{{"name", customsort.Asc}, {"age", customsort.Desc}},
+					Any:       nil,
+					Routing:   nil,
+					SearchRaw: "",
+					Count:     -10,
+					Fields:    field.Fields{},
+					Limit:     0,
+					Offset:    -1,
+					Search:    "",
+					Sort:      [][]string{{nameField, customsort.Asc}, {ageField, customsort.Desc}},
 				},
 				Results: []string{},
 			},

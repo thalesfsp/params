@@ -11,6 +11,16 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+const (
+	shouldWork           = "Should work"
+	orderedFields        = "a:asc,b:desc"
+	legacyOrderedFields  = "a:asc-b:desc"
+	shouldFail           = "Should fail"
+	invalidOrderedFields = "a=asc,b=desc"
+	orderedNameAge       = "name:asc,age:desc"
+	alreadyFormatted     = "Should work - explicitly - already in format"
+)
+
 func TestSort_String(t *testing.T) {
 	tests := []struct {
 		name string
@@ -18,14 +28,14 @@ func TestSort_String(t *testing.T) {
 		want string
 	}{
 		{
-			name: "Should work",
-			s:    "a:asc,b:desc",
-			want: "a:asc,b:desc",
+			name: shouldWork,
+			s:    orderedFields,
+			want: orderedFields,
 		},
 		{
-			name: "Should work",
-			s:    "a:asc-b:desc",
-			want: "a:asc-b:desc",
+			name: shouldWork,
+			s:    legacyOrderedFields,
+			want: legacyOrderedFields,
 		},
 	}
 	for _, tt := range tests {
@@ -50,8 +60,8 @@ func TestSort_ToAnyString(t *testing.T) {
 		wantErr bool
 	}{
 		{
-			name: "Should work",
-			s:    "a:asc,b:desc",
+			name: shouldWork,
+			s:    orderedFields,
 			args: args{
 				betweenKVSeparator:      " ",
 				betweenEntriesSeparator: ",",
@@ -60,7 +70,7 @@ func TestSort_ToAnyString(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name: "Should work",
+			name: shouldWork,
 			s:    "comp.a:asc,b:desc",
 			args: args{
 				betweenKVSeparator:      " ",
@@ -70,8 +80,8 @@ func TestSort_ToAnyString(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name: "Should work",
-			s:    "a:asc-b:desc",
+			name: shouldWork,
+			s:    legacyOrderedFields,
 			args: args{
 				betweenKVSeparator:      " ",
 				betweenEntriesSeparator: ",",
@@ -80,7 +90,7 @@ func TestSort_ToAnyString(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name: "Should work",
+			name: shouldWork,
 			s:    "a=asc-b=desc",
 			args: args{
 				betweenKVSeparator:      " ",
@@ -112,26 +122,26 @@ func TestSort_ToMap(t *testing.T) {
 		wantErr bool
 	}{
 		{
-			name:    "Should work",
-			s:       "a:asc,b:desc",
+			name:    shouldWork,
+			s:       orderedFields,
 			want:    map[string]string{"a": Asc, "b": Desc},
 			wantErr: false,
 		},
 		{
-			name:    "Should work",
+			name:    shouldWork,
 			s:       "comp.a:asc,b:desc",
 			want:    map[string]string{"comp.a": Asc, "b": Desc},
 			wantErr: false,
 		},
 		{
-			name:    "Should work",
+			name:    shouldWork,
 			s:       "comp-a:asc,b:desc",
 			want:    map[string]string{"comp-a": Asc, "b": Desc},
 			wantErr: false,
 		},
 		{
-			name:    "Should fail",
-			s:       "a=asc,b=desc",
+			name:    shouldFail,
+			s:       invalidOrderedFields,
 			want:    nil,
 			wantErr: true,
 		},
@@ -157,7 +167,7 @@ func TestSort_ToSlice(t *testing.T) {
 
 	mS, e := originalSort.ToSlice()
 	assert.NoError(t, e, "ToSlice should not return an error")
-	assert.Equal(t, [][]string{{"b", "desc"}, {"a", "asc"}}, mS)
+	assert.Equal(t, [][]string{{"b", Desc}, {"a", Asc}}, mS)
 
 	k := NewFromSlice(mS)
 	assert.Equal(t, "b:desc,a:asc", k.String())
@@ -174,18 +184,18 @@ func TestSortMap_UnmarshalParam(t *testing.T) {
 		wantErr bool
 	}{
 		{
-			name: "Should work",
+			name: shouldWork,
 			sM:   SortMap{},
 			args: args{
-				src: "a:asc,b:desc",
+				src: orderedFields,
 			},
 			wantErr: false,
 		},
 		{
-			name: "Should fail",
+			name: shouldFail,
 			sM:   SortMap{},
 			args: args{
-				src: "a=asc,b=desc",
+				src: invalidOrderedFields,
 			},
 			wantErr: true,
 		},
@@ -221,18 +231,18 @@ func TestSortSlice_UnmarshalParam(t *testing.T) {
 		wantErr bool
 	}{
 		{
-			name: "Should work",
+			name: shouldWork,
 			sS:   SortSlice{},
 			args: args{
-				src: "a:asc,b:desc",
+				src: orderedFields,
 			},
 			wantErr: false,
 		},
 		{
-			name: "Should fail",
+			name: shouldFail,
 			sS:   SortSlice{},
 			args: args{
-				src: "a=asc,b=desc",
+				src: invalidOrderedFields,
 			},
 			wantErr: true,
 		},
@@ -267,14 +277,14 @@ func TestNewFromMap(t *testing.T) {
 		want Sort
 	}{
 		{
-			name: "Should work",
+			name: shouldWork,
 			args: args{
 				m: map[string]string{
 					"a": Asc,
 					"b": Desc,
 				},
 			},
-			want: "a:asc,b:desc",
+			want: orderedFields,
 		},
 	}
 	for _, tt := range tests {
@@ -293,13 +303,13 @@ func TestSort_Validate(t *testing.T) {
 		want bool
 	}{
 		{
-			name: "Should work",
-			s:    "a:asc,b:desc",
+			name: shouldWork,
+			s:    orderedFields,
 			want: true,
 		},
 		{
-			name: "Should fail",
-			s:    "a=asc,b=desc",
+			name: shouldFail,
+			s:    invalidOrderedFields,
 			want: false,
 		},
 	}
@@ -319,12 +329,12 @@ func TestSortMap_ToSort(t *testing.T) {
 		want Sort
 	}{
 		{
-			name: "Should work",
+			name: shouldWork,
 			sM: &SortMap{
 				"a": Asc,
 				"b": Desc,
 			},
-			want: "a:asc,b:desc",
+			want: orderedFields,
 		},
 	}
 	for _, tt := range tests {
@@ -357,44 +367,44 @@ func TestNewFromString(t *testing.T) {
 				ascSymbol:               "+",
 				descSymbol:              "-",
 			},
-			want:    "name:asc,age:desc",
+			want:    orderedNameAge,
 			wantErr: false,
 		},
 		{
-			name: "Should work - explicitly - already in format",
+			name: alreadyFormatted,
 			args: args{
-				s:                       "name:asc,age:desc",
+				s:                       orderedNameAge,
 				betweenEntriesSeparator: ",",
-				ascSymbol:               "asc",
-				descSymbol:              "desc",
+				ascSymbol:               Asc,
+				descSymbol:              Desc,
 			},
-			want:    "name:asc,age:desc",
+			want:    orderedNameAge,
 			wantErr: false,
 		},
 		{
-			name: "Should work - explicitly - already in format",
+			name: alreadyFormatted,
 			args: args{
 				s:                       "name:asc",
 				betweenEntriesSeparator: ",",
-				ascSymbol:               "asc",
-				descSymbol:              "desc",
+				ascSymbol:               Asc,
+				descSymbol:              Desc,
 			},
 			want:    "name:asc",
 			wantErr: false,
 		},
 		{
-			name: "Should work - explicitly - already in format",
+			name: alreadyFormatted,
 			args: args{
 				s:                       "age:desc",
 				betweenEntriesSeparator: ",",
-				ascSymbol:               "asc",
-				descSymbol:              "desc",
+				ascSymbol:               Asc,
+				descSymbol:              Desc,
 			},
 			want:    "age:desc",
 			wantErr: false,
 		},
 		{
-			name: "Should work - explicitly - already in format",
+			name: alreadyFormatted,
 			args: args{
 				s:                       "age",
 				betweenEntriesSeparator: ",",
@@ -412,7 +422,7 @@ func TestNewFromString(t *testing.T) {
 				ascSymbol:               "",
 				descSymbol:              "-",
 			},
-			want:    "name:asc,age:desc",
+			want:    orderedNameAge,
 			wantErr: false,
 		},
 		{
@@ -423,7 +433,7 @@ func TestNewFromString(t *testing.T) {
 				ascSymbol:               "+",
 				descSymbol:              "",
 			},
-			want:    "name:asc,age:desc",
+			want:    orderedNameAge,
 			wantErr: false,
 		},
 		{
@@ -434,6 +444,42 @@ func TestNewFromString(t *testing.T) {
 				ascSymbol:               "",
 				descSymbol:              "",
 			},
+			want:    "",
+			wantErr: true,
+		},
+		{
+			name:    "reject ascending prefix without a field",
+			args:    args{s: "+", betweenEntriesSeparator: ",", ascSymbol: "+", descSymbol: "-"},
+			want:    "",
+			wantErr: true,
+		},
+		{
+			name:    "reject descending prefix without a field",
+			args:    args{s: "-", betweenEntriesSeparator: ",", ascSymbol: "+", descSymbol: "-"},
+			want:    "",
+			wantErr: true,
+		},
+		{
+			name:    "reject an unprefixed field when both prefixes are required",
+			args:    args{s: "name", betweenEntriesSeparator: ",", ascSymbol: "+", descSymbol: "-"},
+			want:    "",
+			wantErr: true,
+		},
+		{
+			name:    "reject ascending prefix alone with implicit descending order",
+			args:    args{s: "+", betweenEntriesSeparator: ",", ascSymbol: "+", descSymbol: ""},
+			want:    "",
+			wantErr: true,
+		},
+		{
+			name:    "reject descending prefix alone with implicit ascending order",
+			args:    args{s: "-", betweenEntriesSeparator: ",", ascSymbol: "", descSymbol: "-"},
+			want:    "",
+			wantErr: true,
+		},
+		{
+			name:    "reject empty entry between fields",
+			args:    args{s: "+name,,-age", betweenEntriesSeparator: ",", ascSymbol: "+", descSymbol: "-"},
 			want:    "",
 			wantErr: true,
 		},

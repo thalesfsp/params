@@ -13,13 +13,13 @@ func TestSet_Validate(t *testing.T) {
 	}{
 		{
 			name:    "Should work",
-			s:       &Create{},
+			s:       &Create{Any: nil, ID: "", Routing: "", TTL: 0},
 			wantErr: false,
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			s := &Create{}
+			s := &Create{Any: nil, ID: "", Routing: "", TTL: 0}
 			if err := s.Process(); (err != nil) != tt.wantErr {
 				t.Errorf("Create.Process() error = %+v, wantErr %+v", err, tt.wantErr)
 			}
@@ -37,7 +37,10 @@ func TestNew(t *testing.T) {
 		{
 			name: "Should work",
 			want: &Create{
-				ID: "",
+				Any:     nil,
+				Routing: "",
+				TTL:     0,
+				ID:      "",
 			},
 			wantErr:           false,
 			wantValidationErr: false,

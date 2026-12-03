@@ -4,6 +4,10 @@ import (
 	"testing"
 )
 
+const (
+	shouldWork = "Should work"
+)
+
 func TestFields_String(t *testing.T) {
 	tests := []struct {
 		name string
@@ -11,7 +15,7 @@ func TestFields_String(t *testing.T) {
 		want string
 	}{
 		{
-			name: "Should work",
+			name: shouldWork,
 			f:    Fields{"a", "b", "c"},
 			want: "a,b,c",
 		},
@@ -36,7 +40,7 @@ func TestFields_UnmarshalParam(t *testing.T) {
 		wantErr bool
 	}{
 		{
-			name:    "Should work",
+			name:    shouldWork,
 			f:       &Fields{"a", "b", "c"},
 			args:    args{src: "a,b,c"},
 			wantErr: false,
@@ -59,7 +63,7 @@ func TestFields_ToElasticSearch(t *testing.T) {
 		wantErr bool
 	}{
 		{
-			name:    "Should work",
+			name:    shouldWork,
 			f:       &Fields{"a", "b", "c"},
 			want:    `["a","b","c"]`,
 			wantErr: false,

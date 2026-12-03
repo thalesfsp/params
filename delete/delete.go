@@ -32,7 +32,7 @@ func (s *Delete) Process() error {
 
 // New creates a new param.
 func New() (*Delete, error) {
-	c := &Delete{}
+	c := new(Delete)
 
 	if err := shared.Process(c); err != nil {
 		return nil, err

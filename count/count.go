@@ -26,7 +26,7 @@ func (c *Count) Process() error {
 
 // New creates a new param.
 func New() (*Count, error) {
-	c := &Count{}
+	c := new(Count)
 
 	if err := shared.Process(c); err != nil {
 		return nil, err

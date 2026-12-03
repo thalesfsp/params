@@ -3,10 +3,10 @@
 ###
 
 PROJECT_FULL_NAME := params
+GO := mise exec -- go
+CI_TARGETS := lint test coverage
 
-HAS_GODOC := $(shell command -v godoc;)
-HAS_GOLANGCI := $(shell command -v golangci-lint;)
-HAS_DOCKER_COMPOSE := $(shell command -v docker-compose;)
+.NOTPARALLEL:
 
 default: ci
 
@@ -14,32 +14,23 @@ default: ci
 # Entries.
 ###
 
-ci: lint test coverage
+ci: $(CI_TARGETS)
 
-coverage:
-	@go tool cover -func=coverage.out && echo "Coverage OK"
+coverage: test
+	@$(GO) tool cover -func=coverage.out && echo "Coverage OK"
 
 deps:
-	@go install golang.org/x/tools/cmd/godoc@latest
-	@go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.51.2
+	@mise install
 
 doc:
-ifndef HAS_GODOC
-	@echo "Could not find godoc, installing it and any other missing tool(s)"
-	@make deps
-endif
 	@echo "Open localhost:6060/pkg/github.com/thalesfsp/$(PROJECT_FULL_NAME)/ in your browser\n"
-	@godoc -http :6060
+	@$(GO) run golang.org/x/tools/cmd/godoc@v0.52.0 -http :6060
 
 lint:
-ifndef HAS_GOLANGCI
-	@echo "Could not find golangci-list, installing it and any other missing tool(s)"
-	@make deps
-endif
-	@golangci-lint run -v -c .golangci.yml && echo "Lint OK"
+	@mise exec go@1.27.4 -- golangci-lint run --allow-serial-runners --timeout 10m -v -c .golangci.yml && echo "Lint OK"
 
 test:
-	@ENVIRONMENT="testing" go test -timeout 30s -short -v -race -cover -coverprofile=coverage.out ./... && echo "Test OK"
+	@ENVIRONMENT="testing" $(GO) test -timeout 30s -short -v -race -cover -coverprofile=coverage.out ./... && echo "Test OK"
 
 .PHONY: ci \
 	coverage \

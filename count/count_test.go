@@ -14,14 +14,16 @@ func TestCount_Validate(t *testing.T) {
 		{
 			name: "Should work",
 			c: &Count{
-				Search: "test",
+				Routing: nil,
+				Search:  "test",
 			},
 			wantErr: false,
 		},
 		{
 			name: "Should fail - negative limit",
 			c: &Count{
-				Search: "",
+				Routing: nil,
+				Search:  "",
 			},
 			wantErr: true,
 		},
@@ -45,7 +47,8 @@ func TestNew(t *testing.T) {
 		{
 			name: "Should work",
 			want: &Count{
-				Search: "",
+				Routing: nil,
+				Search:  "",
 			},
 			wantErr:           false,
 			wantValidationErr: true,

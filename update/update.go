@@ -13,7 +13,7 @@ import (
 type Update struct {
 	// Any use this for cases where you need to pass something down to the
 	// adapter.
-	Any interface{} `form:"any" json:"any" param:"any" query:"any" validate:"omitempty,gt=0"`
+	Any any `form:"any" json:"any" param:"any" query:"any" validate:"omitempty,gt=0"`
 
 	// ID of the resource.
 	ID string `form:"id" json:"id" param:"id" query:"id" validate:"required"`
@@ -37,7 +37,7 @@ func (u *Update) Process() error {
 
 // New creates a new param.
 func New() (*Update, error) {
-	c := &Update{}
+	c := new(Update)
 
 	if err := shared.Process(c); err != nil {
 		return nil, err
